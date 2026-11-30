@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || "https://gsb-applifrais-ljrs.onrender.com/api/v1";
 // --- session : jeton + profil, rangés dans le navigateur ---
 export function getToken() { return localStorage.getItem("token"); }
 export function getVisiteur() { try { return JSON.parse(localStorage.getItem("visiteur")); } catch { return null; } }
