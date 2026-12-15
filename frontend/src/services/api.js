@@ -40,6 +40,11 @@ export const AuthAPI = {
         method: "POST",
         body: JSON.stringify(donnees),
     }),
+    me: () => http("/auth/me"),
+    refresh: () => http("/auth/refresh", { method: "POST" }),
+    listerComptesEnAttente: () => http("/auth/comptes-en-attente"),
+    validerCompteComptable: (id) => http(`/auth/comptes/${id}/valider`, { method: "PUT" }),
+    refuserCompteComptable: (id) => http(`/auth/comptes/${id}/refuser`, { method: "PUT" }),
 };
 
 export const FichesAPI = {

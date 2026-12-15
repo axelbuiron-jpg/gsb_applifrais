@@ -7,6 +7,8 @@ import Creation from "./components/Creation";
 import Login from "./components/Login";
 import Inscription from "./components/Inscription";
 import Statistiques from "./components/Statistiques";
+import ValidationComptes from "./components/ValidationComptes";
+import SuiviValidation from "./components/SuiviValidation";
 import "./App.css";
 
 function Privee({ children }) {
@@ -24,6 +26,8 @@ export default function App() {
           <Route path="/fiches/nouvelle" element={<Creation />} />
           <Route path="/fiches/:id" element={<Detail />} />
           <Route path="/statistiques" element={<Statistiques />} />
+          <Route path="/validation-comptes" element={<ValidationComptes />} />
+          <Route path="/suivi-validation" element={<SuiviValidation />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
