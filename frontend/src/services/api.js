@@ -52,6 +52,8 @@ export const FichesAPI = {
     lire: (id) => http(`/fiches/${id}`),
     creer: (donnees) => http("/fiches", { method: "POST", body: JSON.stringify(donnees) }),
     ajouterLigne: (id, ligne) => http(`/fiches/${id}/lignes`, { method: "POST", body: JSON.stringify(ligne) }),
+    refuserLigne: (id, type, index) =>
+        http(`/fiches/${id}/lignes/${type}/${index}/refuser`, { method: "PUT" }),
     cloturer: (id) => http(`/fiches/${id}/cloturer`, { method: "PUT" }),
     valider: (id) => http(`/fiches/${id}/valider`, { method: "PUT" }),
     changerEtat: (id, etat) => http(`/fiches/${id}/etat`, {

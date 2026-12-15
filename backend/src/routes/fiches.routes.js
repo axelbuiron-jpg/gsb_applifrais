@@ -36,6 +36,7 @@ router.post("/", requireRole("visiteur"), ctrl.creer);
 router.post("/analyse", requireRole("visiteur"), traiterImage, ocr.analyser);
 router.get("/:id", ctrl.lire);
 router.post("/:id/lignes", requireRole("visiteur"), ctrl.ajouterLigne);
+router.put("/:id/lignes/:type/:index/refuser", requireRole("comptable"), ctrl.refuserLigne);
 router.put("/:id/cloturer", requireRole("visiteur"), ctrl.cloturer);
 router.put("/:id/valider", requireRole("comptable"), ctrl.valider);
 router.put("/:id/etat", requireRole("comptable"), ctrl.changerEtat);

@@ -500,6 +500,22 @@ td a {
   background: rgba(3, 14, 9, 0.24);
 }
 
+.detail li.frais-refuse {
+  border-color: rgba(220, 133, 128, 0.28);
+  color: #efaaa5;
+  background: rgba(165, 70, 66, 0.12);
+}
+
+.detail li button {
+  margin-left: 12px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-color: rgba(220, 133, 128, 0.4);
+  color: #f0bcba;
+  background: rgba(165, 70, 66, 0.16);
+  box-shadow: none;
+}
+
 .detail form {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

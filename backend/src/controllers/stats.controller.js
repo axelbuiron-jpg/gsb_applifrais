@@ -66,10 +66,12 @@ exports.lire = asyncHandler(async (req, res) => {
 
     fiches.forEach((fiche) => {
         (fiche.lignesForfait || []).forEach((ligne) => {
-            totaux[ligne.codeType] += ligne.quantite * bareme.montant(ligne.codeType);
+            if (ligne.statut !== "refuse") {
+                totaux[ligne.codeType] += ligne.quantite * bareme.montant(ligne.codeType);
+            }
         });
         (fiche.lignesHorsForfait || []).forEach((ligne) => {
-            totaux.HF += ligne.montant;
+            if (ligne.statut !== "refuse") totaux.HF += ligne.montant;
         });
     });
 

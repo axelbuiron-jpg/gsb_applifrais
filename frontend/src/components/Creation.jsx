@@ -12,6 +12,20 @@ const TYPES_FORFAIT = [
 
 const ligneVide = () => ({ date: "", libelle: "", montant: "", justificatif: undefined });
 
+function dateLocale(date) {
+    const annee = date.getFullYear();
+    const mois = String(date.getMonth() + 1).padStart(2, "0");
+    const jour = String(date.getDate()).padStart(2, "0");
+    return `${annee}-${mois}-${jour}`;
+}
+
+function limitesDates() {
+    const aujourdHui = new Date();
+    const minimum = new Date(aujourdHui);
+    minimum.setFullYear(minimum.getFullYear() - 1);
+    return { min: dateLocale(minimum), max: dateLocale(aujourdHui) };
+}
+
 export default function Creation() {
     const navigate = useNavigate();
     const [mois, setMois] = useState("");
@@ -20,6 +34,7 @@ export default function Creation() {
     const [erreur, setErreur] = useState("");
     const [envoi, setEnvoi] = useState(false);
     const role = getVisiteur()?.role;
+    const limites = limitesDates();
 
     function modifierLigne(index, champ, valeur) {
         setLignesHorsForfait((lignes) => lignes.map((ligne, i) =>
@@ -116,6 +131,8 @@ export default function Creation() {
                             Date
                             <input
                                 type="date"
+                                min={limites.min}
+                                max={limites.max}
                                 value={ligne.date}
                                 onChange={(e) => modifierLigne(index, "date", e.target.value)}
                                 onClick={(e) => e.currentTarget.showPicker?.()}

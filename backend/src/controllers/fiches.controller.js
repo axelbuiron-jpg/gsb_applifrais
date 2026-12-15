@@ -9,6 +9,20 @@ function assertId(id) {
     if (!mongoose.isValidObjectId(id)) throw new AppError("Identifiant invalide", 400);
 }
 
+function assertDateDepense(date) {
+    const aujourdHui = new Date();
+    const fin = new Date(Date.UTC(
+        aujourdHui.getUTCFullYear(),
+        aujourdHui.getUTCMonth(),
+        aujourdHui.getUTCDate(),
+    ));
+    const limite = new Date(fin);
+    limite.setUTCFullYear(limite.getUTCFullYear() - 1);
+    if (date < limite || date > fin) {
+        throw new AppError("La date du frais doit être comprise entre aujourd’hui et un an auparavant", 400);
+    }
+}
+
 function ensureOwnership(req, fiche) {
     const visiteurId = fiche.visiteur && typeof fiche.visiteur === "object"
         ? String(fiche.visiteur._id || fiche.visiteur)
@@ -51,6 +65,7 @@ exports.creer = asyncHandler(async (req, res) => {
     }).refine((fiche) => fiche.lignesForfait.length + fiche.lignesHorsForfait.length > 0, {
         message: "La fiche doit contenir au moins une dépense",
     }).parse(req.body);
+    donnees.lignesHorsForfait.forEach((ligne) => assertDateDepense(ligne.date));
     const fiche = await Fiche.create({ visiteur: req.user.id, ...donnees, etat: "CR",
         historiqueEtats: [{ etat: "CR", par: req.user.id }] });
     res.status(201).json(fiche);
@@ -61,6 +76,7 @@ exports.ajouterLigne = asyncHandler(async (req, res) => {
     assertId(req.params.id);
     const ligne = z.object({ date: z.coerce.date(), libelle: z.string().min(1).max(100),
         montant: z.coerce.number().positive(), justificatif: z.string().optional() }).parse(req.body);
+    assertDateDepense(ligne.date);
     const fiche = await Fiche.findById(req.params.id);
     if (!fiche) throw new AppError("Fiche introuvable", 404);
     ensureOwnership(req, fiche);
@@ -68,6 +84,25 @@ exports.ajouterLigne = asyncHandler(async (req, res) => {
     fiche.lignesHorsForfait.push(ligne);
     await fiche.save();
     res.status(201).json(fiche);
+});
+
+exports.refuserLigne = asyncHandler(async (req, res) => {
+    assertId(req.params.id);
+    const { type } = z.object({
+        type: z.enum(["forfait", "hors_forfait"]),
+    }).parse(req.params);
+    const index = z.coerce.number().int().nonnegative().parse(req.params.index);
+    const fiche = await Fiche.findById(req.params.id);
+    if (!fiche) throw new AppError("Fiche introuvable", 404);
+    if (fiche.etat !== "CL") {
+        throw new AppError("Les frais ne peuvent être refusés que sur une fiche clôturée", 409);
+    }
+
+    const lignes = type === "forfait" ? fiche.lignesForfait : fiche.lignesHorsForfait;
+    if (!lignes[index]) throw new AppError("Frais introuvable", 404);
+    lignes[index].statut = "refuse";
+    await fiche.save();
+    res.json(fiche);
 });
 
 exports.cloturer = asyncHandler(async (req, res) => {

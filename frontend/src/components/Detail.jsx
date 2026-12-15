@@ -19,6 +19,20 @@ const ORDRE_ETATS = {
     RB: 4,
 };
 
+function dateLocale(date) {
+    const annee = date.getFullYear();
+    const mois = String(date.getMonth() + 1).padStart(2, "0");
+    const jour = String(date.getDate()).padStart(2, "0");
+    return `${annee}-${mois}-${jour}`;
+}
+
+function limitesDates() {
+    const aujourdHui = new Date();
+    const minimum = new Date(aujourdHui);
+    minimum.setFullYear(minimum.getFullYear() - 1);
+    return { min: dateLocale(minimum), max: dateLocale(aujourdHui) };
+}
+
 export default function Detail() {
     const { id } = useParams();
     const [fiche, setFiche] = useState(null);
@@ -27,6 +41,7 @@ export default function Detail() {
     const [info, setInfo] = useState("");
     const [idCharge, setIdCharge] = useState(null);
     const role = getVisiteur()?.role;
+    const limites = limitesDates();
 
     useEffect(() => {
         let actif = true;
@@ -76,6 +91,11 @@ export default function Detail() {
         }
     }
 
+    async function refuserLigne(type, index) {
+        if (!window.confirm("Refuser ce frais ?")) return;
+        await action(() => FichesAPI.refuserLigne(id, type, index));
+    }
+
     if (idCharge !== id) return <p>Chargement…</p>;
     if (!fiche) return <p role="alert">{info || "Fiche introuvable."}</p>;
 
@@ -89,15 +109,29 @@ export default function Detail() {
             <h2>Frais forfaitisés</h2>
             <ul>
                 {(fiche.lignesForfait || []).map((l, i) => (
-                    <li key={`${l.codeType}-${i}`}>{l.codeType} × {l.quantite}</li>
+                    <li key={`${l.codeType}-${i}`} className={l.statut === "refuse" ? "frais-refuse" : ""}>
+                        {l.codeType} × {l.quantite}
+                        {l.statut === "refuse" && <b> — Refusé</b>}
+                        {role === "comptable" && fiche.etat === "CL" && l.statut !== "refuse" && (
+                            <button type="button" onClick={() => refuserLigne("forfait", i)}>
+                                Refuser ce frais
+                            </button>
+                        )}
+                    </li>
                 ))}
             </ul>
 
             <h2>Frais hors forfait</h2>
             <ul>
-                {(fiche.lignesHorsForfait || []).map((l) => (
-                    <li key={l._id}>
+                {(fiche.lignesHorsForfait || []).map((l, i) => (
+                    <li key={l._id || i} className={l.statut === "refuse" ? "frais-refuse" : ""}>
                         {new Date(l.date).toLocaleDateString()} — {l.libelle} — {l.montant} €
+                        {l.statut === "refuse" && <b> — Refusé</b>}
+                        {role === "comptable" && fiche.etat === "CL" && l.statut !== "refuse" && (
+                            <button type="button" onClick={() => refuserLigne("hors_forfait", i)}>
+                                Refuser ce frais
+                            </button>
+                        )}
                     </li>
                 ))}
             </ul>
@@ -117,6 +151,8 @@ export default function Detail() {
                             Date
                             <input
                                 type="date"
+                                min={limites.min}
+                                max={limites.max}
                                 value={ligne.date}
                                 onChange={(e) => setLigne({ ...ligne, date: e.target.value })}
                                 onClick={(e) => e.currentTarget.showPicker?.()}
