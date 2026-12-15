@@ -3,6 +3,7 @@ const { z } = require("zod");
 const Fiche = require("../models/fiche.model");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
+const { peutPasserDe } = require("../config/statuts");
 
 function assertId(id) {
     if (!mongoose.isValidObjectId(id)) throw new AppError("Identifiant invalide", 400);
@@ -102,8 +103,8 @@ exports.changerEtat = asyncHandler(async (req, res) => {
     }).parse(req.body);
     const fiche = await Fiche.findById(req.params.id);
     if (!fiche) throw new AppError("Fiche introuvable", 404);
-    if (fiche.etat !== "CR" && etat === "CR") {
-        throw new AppError("Une note qui a quitté l’état créée ne peut pas être rouverte", 409);
+    if (fiche.etat !== etat && !peutPasserDe(fiche.etat, etat)) {
+        throw new AppError("La fiche doit suivre l’ordre des statuts", 409);
     }
 
     if (fiche.etat !== etat) {

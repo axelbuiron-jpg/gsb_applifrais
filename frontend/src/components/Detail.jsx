@@ -11,6 +11,13 @@ const ETATS = {
     MP: "Mise en paiement",
     RB: "Remboursée",
 };
+const ORDRE_ETATS = {
+    CR: 0,
+    CL: 1,
+    VA: 2,
+    MP: 3,
+    RB: 4,
+};
 
 export default function Detail() {
     const { id } = useParams();
@@ -157,7 +164,9 @@ export default function Detail() {
                             onChange={(e) => setNouvelEtat(e.target.value)}
                         >
                             {Object.entries(ETATS)
-                                .filter(([etat]) => fiche.etat === "CR" || etat !== "CR")
+                                .filter(([etat]) =>
+                                    etat === fiche.etat
+                                    || ORDRE_ETATS[etat] === ORDRE_ETATS[fiche.etat] + 1)
                                 .map(([etat, libelle]) => (
                                     <option key={etat} value={etat}>{libelle}</option>
                                 ))}
