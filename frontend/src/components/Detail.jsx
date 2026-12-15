@@ -103,6 +103,15 @@ export default function Detail() {
         <section className="detail" translate="no">
             <h1>Fiche {fiche.mois} — {fiche.visiteur?.prenom} {fiche.visiteur?.nom}</h1>
             <p>État : <b>{fiche.etat}</b> · Total : <b>{fiche.total?.toFixed(2)} €</b></p>
+            {fiche.comptable && (
+                <p className="traitement-comptable">
+                    Dernier comptable ayant traité la note :{" "}
+                    <b>{fiche.comptable.prenom} {fiche.comptable.nom}</b>
+                    {fiche.dateTraitementComptable && (
+                        <> le {new Date(fiche.dateTraitementComptable).toLocaleString()}</>
+                    )}
+                </p>
+            )}
 
             {info && <p role="alert">{info}</p>}
 

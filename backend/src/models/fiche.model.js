@@ -23,6 +23,8 @@ const evenementSchema = new mongoose.Schema({
 
 const ficheSchema = new mongoose.Schema({
     visiteur: { type: mongoose.Schema.Types.ObjectId, ref: "Visiteur", required: true },
+    comptable: { type: mongoose.Schema.Types.ObjectId, ref: "Visiteur" },
+    dateTraitementComptable: { type: Date },
     mois: { type: String, required: true, match: /^\d{4}-\d{2}$/ },
     etat: { type: String, enum: ["CR", "CL", "VA", "MP", "RB"], default: "CR" },
     lignesForfait: [ligneForfaitSchema],

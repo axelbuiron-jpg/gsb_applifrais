@@ -42,7 +42,9 @@ exports.lister = asyncHandler(async (req, res) => {
 // GET /fiches/:id — contrôle de propriété (anti-IDOR)
 exports.lire = asyncHandler(async (req, res) => {
     assertId(req.params.id);
-    const fiche = await Fiche.findById(req.params.id).populate("visiteur", "nom prenom");
+    const fiche = await Fiche.findById(req.params.id)
+        .populate("visiteur", "nom prenom")
+        .populate("comptable", "nom prenom");
     if (!fiche) throw new AppError("Fiche introuvable", 404);
     ensureOwnership(req, fiche);
     res.json(fiche);
@@ -101,7 +103,10 @@ exports.refuserLigne = asyncHandler(async (req, res) => {
     const lignes = type === "forfait" ? fiche.lignesForfait : fiche.lignesHorsForfait;
     if (!lignes[index]) throw new AppError("Frais introuvable", 404);
     lignes[index].statut = "refuse";
+    fiche.comptable = req.user.id;
+    fiche.dateTraitementComptable = new Date();
     await fiche.save();
+    await fiche.populate("comptable", "nom prenom");
     res.json(fiche);
 });
 
@@ -126,8 +131,11 @@ exports.valider = asyncHandler(async (req, res) => {
     if (fiche.etat !== "CL") throw new AppError("Fiche non validable", 409);
 
     fiche.etat = "VA";
+    fiche.comptable = req.user.id;
+    fiche.dateTraitementComptable = new Date();
     fiche.historiqueEtats.push({ etat: "VA", par: req.user.id });
     await fiche.save();
+    await fiche.populate("comptable", "nom prenom");
     res.json(fiche);
 });
 
@@ -146,12 +154,17 @@ exports.changerEtat = asyncHandler(async (req, res) => {
         const maj = await Fiche.findOneAndUpdate(
             { _id: fiche._id, etat: fiche.etat },
             {
-                $set: { etat },
+                $set: {
+                    etat,
+                    comptable: req.user.id,
+                    dateTraitementComptable: new Date(),
+                },
                 $push: { historiqueEtats: { etat, par: req.user.id } },
             },
             { new: true, runValidators: true },
         );
         if (!maj) throw new AppError("La fiche a été modifiée. Rechargez-la puis réessayez.", 409);
+        await maj.populate("comptable", "nom prenom");
         return res.json(maj);
     }
 

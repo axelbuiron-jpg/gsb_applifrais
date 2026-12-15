@@ -476,6 +476,12 @@ td a {
   background: rgba(223, 195, 154, 0.06);
 }
 
+.detail > p.traitement-comptable {
+  display: block;
+  margin-top: -12px;
+  border-radius: 8px;
+}
+
 .detail h2 {
   margin: 30px 0 12px;
   color: var(--ink);
